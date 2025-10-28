@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для Шахзоды ❤️</title>
+    <style>
+        /* --- Settings & Theme --- */
+        :root {
+            --color-bg-start: #4c0033; /* Deep maroon/plum */
+            --color-bg-end: #1a0011;   /* Darker plum for vignette */
+            --color-text: #fff0f5;   /* Warm off-white (Lavender Blush) */
+            --color-text-dim: #f0d9e5;
+            --color-name: #ffbde0;   /* Special color for the name */
+            --color-heart-1: #ff4d6d;   /* Vibrant pink */
+            --color-heart-2: #ff0040;   /* Vibrant red */
+            --color-glow: rgba(255, 105, 180, 0.4); /* Hot pink glow */
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
+                           Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+        }
+
+        /* --- Base & Reset --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden; /* Prevent scrollbars from animations */
+        }
+
+        body {
+            display: grid;
+            place-items: center;
+            font-family: var(--font-family);
+            background: radial-gradient(ellipse at center, 
+                var(--color-bg-start) 0%, 
+                var(--color-bg-end) 100%
+            );
+            background-attachment: fixed;
+            color: var(--color-text);
+            text-align: center;
+            padding: 1rem;
+        }
+
+        /* --- Main Layout & Stages --- */
+        main {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            display: grid;
+            place-items: center;
+        }
+
+        .stage {
+            position: absolute;
+            width: 100%;
+            display: grid;
+            place-items: center;
+            gap: 1.5rem;
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+            will-change: opacity, transform;
+        }
+
+        /* Visibility utility */
+        .hidden {
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            /* Use 'display: none' via JS to prevent interaction */
+        }
+
+        /* --- Loader --- */
+        #loader {
+            position: fixed; /* Fullscreen */
+            inset: 0;
+            background: var(--color-bg-end);
+            z-index: 200;
+        }
+
+       #loader p {
+            font-size: 1.7rem; /* KATTALASHTIRILDI (1.1rem dan) */
+            font-weight: 300;  /* Katta harf nafisroq ko'rinishi uchun */
+            color: var(--color-text-dim);
+            position: relative;
+            bottom: 13rem;
+        }
+
+        /* YANGI: Urib turuvchi yurak loader */
+        #loader-heart {
+            width: 80px;
+            height: 80px;
+            opacity: 1;
+            position: relative;
+            animation: beat 1.5s infinite ease-in-out;
+            box-shadow: 0 0 30px var(--color-glow);
+            /* .heart stilidan foydalanadi */
+        }
+
+        #loader-heart::before,
+        #loader-heart::after {
+            top: -40px; 
+            left: 0;
+        }
+        #loader-heart::after {
+            top: 0;
+            left: 40px;
+        }
+        
+        @keyframes beat {
+            0%, 100% { transform: rotate(-45deg) scale(1); }
+            50% { transform: rotate(-45deg) scale(1.15); }
+        }
+        /* --- End of Loader --- */
+
+
+        /* --- Buttons --- */
+        .btn {
+            font-family: var(--font-family);
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 1rem 2.5rem;
+            border-radius: 50px; /* Pill shape */
+            border: none;
+            color: var(--color-text);
+            cursor: pointer;
+            background: linear-gradient(145deg, var(--color-heart-1), var(--color-heart-2));
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 4px 15px var(--color-glow), 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            will-change: transform, box-shadow;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            animation: none;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:not(:disabled):hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 6px 25px var(--color-glow);
+        }
+
+        .btn:not(:disabled):focus-visible {
+            outline: 3px solid var(--color-heart-1);
+            outline-offset: 4px;
+        }
+
+        /* Button micro-animations */
+        .pulsing-btn {
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        .clicked-btn {
+            animation: click-pop 0.2s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 4px 15px var(--color-glow);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 6px 25px var(--color-glow);
+            }
+        }
+
+        @keyframes click-pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+
+        /* --- Stage Two: Sentence --- */
+        #sentence {
+            font-size: clamp(1.5rem, 5vw, 2rem); /* Responsive font size */
+            font-weight: 300;
+            line-height: 1.6;
+            min-height: 10em; /* Reserve space to prevent layout jump */
+        }
+
+        #sentence span {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            margin: 0 0.15em;
+        }
+
+        #sentence span.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #sentence span.name {
+            font-weight: 700;
+            font-size: 1.15em; /* Emphasis */
+            color: var(--color-name);
+            text-shadow: 0 0 10px var(--color-glow);
+        }
+        
+        #btn-2.hidden {
+            /* Start hidden for pop-in */
+            opacity: 0;
+            transform: scale(0.5);
+            pointer-events: none;
+        }
+        
+        #btn-2 {
+            transition: opacity 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                        transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* --- Stage Three: Final Message & Controls --- */
+        #final-message {
+            font-size: clamp(1.2rem, 4vw, 1.5rem);
+            line-height: 1.6;
+            color: var(--color-text-dim);
+        }
+        
+        #final-message span {
+            font-weight: 700;
+            color: var(--color-name);
+        }
+
+        #controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .control-btn {
+            display: grid;
+            place-items: center;
+            width: 50px;
+            height: 50px;
+            padding: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+        
+        .control-btn:not(:disabled):hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .control-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--color-text);
+        }
+
+        /* --- Tooltip --- */
+        #tooltip {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #222;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: none;
+            z-index: 300;
+        }
+
+        #tooltip.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* --- Heart Animations --- */
+        #heart-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 100;
+        }
+
+        /* CSS-only heart shape */
+        .heart {
+            position: absolute;
+            background-color: var(--color-heart-1);
+            transform: rotate(-45deg);
+            opacity: 0;
+            will-change: transform, opacity;
+            /* Base size, will be overridden by JS */
+            width: 20px;
+            height: 20px;
+        }
+
+        .heart::before,
+        .heart::after {
+            content: '';
+            position: absolute;
+            width: inherit;
+            height: inherit;
+            background-color: inherit;
+            border-radius: 50%;
+        }
+
+        .heart::before { top: -50%; left: 0; }
+        .heart::after { top: 0; left: 50%; }
+
+        /* Heart animation keyframes */
+        .heart.explode {
+            /* JS sets --tx, --ty, --rot */
+            animation: explode-heart 1.5s cubic-bezier(0.17, 0.89, 0.32, 1.28) forwards;
+        }
+        
+        .heart.rain {
+            /* JS sets --r (random rotation) and animation-duration/delay */
+            animation: rain-heart linear forwards;
+        }
+        
+        /* YANGI: Sekin tushadigan yuraklar uchun animatsiya */
+        .heart.gentle-rain {
+            animation: gentle-rain linear forwards;
+        }
+
+        .heart.static-fade {
+            animation: fade-in 0.5s ease forwards;
+        }
+
+        @keyframes explode-heart {
+            0% { 
+                transform: translate(0, 0) scale(0.5) rotate(0); 
+                opacity: 1; 
+                filter: brightness(1.5);
+            }
+            60% { 
+                opacity: 1; 
+            }
+            100% { 
+                transform: translate(var(--tx), var(--ty)) scale(0) rotate(var(--rot)); 
+                opacity: 0; 
+                filter: brightness(1);
+            }
+        }
+
+        @keyframes rain-heart {
+            0% { 
+                transform: translateY(0) scale(var(--s)) rotate(0); 
+                opacity: 0; 
+            }
+            10% { 
+                opacity: 1; 
+            }
+            90% { 
+                opacity: 1; 
+            }
+            100% { 
+                transform: translateY(110vh) scale(var(--s)) rotate(calc(var(--r) * 360deg)); 
+                opacity: 0; 
+            }
+        }
+        
+        /* YANGI: Sekin tushadigan yuraklar uchun keyframe */
+        @keyframes gentle-rain {
+            0% { 
+                transform: translateY(-10vh) scale(var(--s)) rotate(var(--r)); 
+                opacity: 0; 
+            }
+            10% { 
+                opacity: 0.7; /* Yumshoqroq ko'rinish */
+            }
+            90% { 
+                opacity: 0.7; 
+            }
+            100% { 
+                transform: translateY(110vh) scale(var(--s)) rotate(calc(var(--r) * 360deg)); 
+                opacity: 0; 
+            }
+        }
+        
+        @keyframes fade-in {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+
+        /* --- Accessibility: Reduced Motion --- */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+
+            .pulsing-btn { animation: none; }
+            
+            /* Make word reveal instant */
+            #sentence span {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="loader" class="stage" role="status">
+        <div class="heart" id="loader-heart" aria-hidden="true"></div>
+        <p>Пожалуйста, подождите, красивая девушка...</p>
+    </div>
+
+    <main>
+        <div id="stage-one" class="stage hidden" style="display: none;">
+            <button id="btn-1" class="btn" aria-label="Начать">
+                Нажмите эту кнопку
+            </button>
+        </div>
+
+        <div id="stage-two" class="stage hidden" style="display: none;">
+            <p id="sentence" aria-live="polite"></p>
+            <button id="btn-2" class="btn hidden">
+                Нажми эту кнопку
+            </button>
+        </div>
+
+        <div id="stage-three" class="stage hidden" style="display: none;">
+            <p id="final-message">
+                <span>Шахзода,</span> вы красивая девушка и вы заслуживаете больше этих сердец ❤️
+            </p>
+            <div id="controls">
+                <button id="btn-replay" class="btn control-btn" aria-label="Повторить анимацию">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+                    </svg>
+                </button>
+                <button id="btn-copy" class="btn control-btn" aria-label="Скопировать сообщение">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <div id="heart-container"></div>
+
+    <div id="tooltip" role="status"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- JS Sozlamalari (O'zgartirsa bo'ladi) ---
+            const LOADER_DELAY = 5000;       // 5 soniya
+            const WORD_REVEAL_DELAY = 350;    // Har bir so'z orasidagi vaqt (ms)
+            const POST_SENTENCE_PAUSE = 700;  // Gapdan keyin, 2-tugmadan oldingi pauza
+            
+            // O'ZGARTIRILDI: Yurakchalar soni ko'paytirildi
+            const EXPLOSION_HEART_COUNT = 50;   // Portlashdagi yuraklar
+            const RAIN_HEART_COUNT_1 = 200;   // Birinchi partiya yomg'ir
+            const RAIN_HEART_COUNT_2 = 400;   // Ikkinchi, zichroq partiya
+            const HEART_ANIMATION_DURATION = 5000; // Yuraklar yo'qolishi uchun 5 soniya
+            // --- Sozlamalar tugadi ---
+
+            // --- DOM Elementlari ---
+            const loader = document.getElementById('loader');
+            const stageOne = document.getElementById('stage-one');
+            const stageTwo = document.getElementById('stage-two');
+            const stageThree = document.getElementById('stage-three');
+            const allStages = [loader, stageOne, stageTwo, stageThree];
+            
+            const btn1 = document.getElementById('btn-1');
+            const btn2 = document.getElementById('btn-2');
+            const sentenceEl = document.getElementById('sentence');
+            
+            const heartContainer = document.getElementById('heart-container');
+            const finalMessageEl = document.getElementById('final-message');
+            const btnReplay = document.getElementById('btn-replay');
+            const btnCopy = document.getElementById('btn-copy');
+            const tooltip = document.getElementById('tooltip');
+
+            // --- Holat (State) ---
+            const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let isAnimating = false;
+            let gentleRainInterval = null; // YANGI: Sekin yomg'ir uchun interval
+
+            // --- Matnlar ---
+            const sentenceText = "Шахзода, ты красивее других девушек и ты особенная.";
+            const finalMessageText = "Шахзода, вы красивая девушка и вы заслуживаете больше этих сердец ❤️";
+
+            // --- Yordamchi Funksiyalar ---
+            
+            /** Berilgan vaqtga pauza qiladi */
+            const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+            /** Hamma bosqichlarni yashirib, keraklisini ko'rsatadi */
+            function showStage(stageToShow) {
+                allStages.forEach(stage => {
+                    if (stage === stageToShow) {
+                        stage.style.display = 'grid'; // Markazlash uchun grid
+                    } else {
+                        stage.style.display = 'none';
+                    }
+                });
+                // 'visible' klassini qo'shishdan oldin qayta chizish
+                void stageToShow.offsetWidth; 
+                stageToShow.classList.remove('hidden');
+            }
+            
+            /** Bosqichni animatsiya bilan yashiradi */
+            async function hideStage(stageToHide) {
+                stageToHide.classList.add('hidden');
+                await sleep(600); // Yo'qolish animatsiyasini kutish
+                stageToHide.style.display = 'none';
+            }
+
+            /** Xabarnoma (tooltip) ko'rsatadi */
+            function showTooltip(message) {
+                tooltip.textContent = message;
+                tooltip.classList.add('visible');
+                setTimeout(() => {
+                    tooltip.classList.remove('visible');
+                }, 2000);
+            }
+            
+            // --- YANGI: Sekin yurak yomg'iri funksiyalari ---
+
+            /** Sekin, davomiy yurak yomg'irini boshlaydi */
+            function startGentleRain() {
+                if (isReducedMotion || gentleRainInterval) return; // Agar animatsiya o'chirilgan bo'lsa yoki allaqachon ishlayotgan bo'lsa
+
+                gentleRainInterval = setInterval(() => {
+                    // Har 800msda bitta yurakcha yaratadi
+                    createHeart('gentle'); 
+                }, 800); // 800ms sekin va mayin hissini beradi
+            }
+            
+            /** Sekin yomg'irni to'xtatadi */
+            function stopGentleRain() {
+                clearInterval(gentleRainInterval);
+                gentleRainInterval = null;
+                // Katta portlash bo'lganda `heartContainer.innerHTML = ''` baribir
+                // qolgan yuraklarni tozalab yuboradi.
+            }
+
+            // --- Asosiy Mantiq (Core Logic) ---
+
+            /** 1-qism: Loader */
+            async function runLoader() {
+                // Loader boshidan ko'rinib turadi
+                await sleep(isReducedMotion ? 100 : LOADER_DELAY);
+                await hideStage(loader);
+                showStage(stageOne);
+                if (!isReducedMotion) {
+                    btn1.classList.add('pulsing-btn');
+                }
+            }
+
+            /** 2-qism: Birinchi tugma bosilishi va gapning chiqishi */
+            async function handleBtn1Click() {
+                btn1.disabled = true;
+                btn1.classList.remove('pulsing-btn');
+                
+                if (!isReducedMotion) {
+                    btn1.classList.add('clicked-btn');
+                    await sleep(200); // Bosilish animatsiyasini kutish
+                    btn1.classList.remove('clicked-btn');
+                }
+
+                await hideStage(stageOne);
+                showStage(stageTwo);
+                
+                // YANGI: Sekin yomg'irni boshlash
+                startGentleRain();
+                
+                await revealSentence();
+                
+                // Ikkinchi tugmani ko'rsatish
+                btn2.classList.remove('hidden');
+            }
+
+            /** Gapni so'zma-so'z chiqaradi */
+            async function revealSentence() {
+                sentenceEl.innerHTML = ''; // Tozalash
+                const words = sentenceText.split(' ');
+
+                for (const word of words) {
+                    const span = document.createElement('span');
+                    span.textContent = word;
+                    if (word.startsWith("Шахзода")) {
+                        span.classList.add('name');
+                    }
+                    sentenceEl.appendChild(span);
+
+                    await sleep(isReducedMotion ? 10 : WORD_REVEAL_DELAY);
+                    span.classList.add('visible');
+                }
+                
+                await sleep(POST_SENTENCE_PAUSE);
+            }
+
+            /** 3-qism: Ikkinchi tugma bosilishi va Yurak animatsiyasi */
+            async function handleBtn2Click() {
+                if (isAnimating) return;
+                
+                // YANGI: Sekin yomg'irni to'xtatish
+                stopGentleRain();
+                
+                btn2.disabled = true;
+                await runHeartAnimation();
+                
+                await hideStage(stageTwo);
+                showStage(stageThree);
+                
+                btn2.disabled = false; // Qayta bosish uchun (agar orqaga qaytilsa)
+            }
+
+            /** Asosiy yurak portlashi va yomg'irini ishga tushiradi */
+            async function runHeartAnimation() {
+                isAnimating = true;
+                btnReplay.disabled = true;
+                heartContainer.innerHTML = ''; // Avvalgi yuraklarni tozalash
+                
+                if (isReducedMotion) {
+                    // Kam harakat rejimida oddiy ko'rinish
+                    for (let i = 0; i < 20; i++) {
+                        createHeart('static');
+                    }
+                } else {
+                    // --- Portlash ---
+                    const rect = btn2.getBoundingClientRect();
+                    const originX = rect.left + rect.width / 2;
+                    const originY = rect.top + rect.height / 2;
+                    
+                    for (let i = 0; i < EXPLOSION_HEART_COUNT; i++) {
+                        createHeart('explode', originX, originY);
+                    }
+                    
+                    // --- Yomg'ir ---
+                    // 1-batch
+                    for (let i = 0; i < RAIN_HEART_COUNT_1; i++) {
+                        // 1 soniya davomida kechikishlarni tarqatish
+                        createHeart('rain', null, null, Math.random() * 1000); 
+                    }
+                    // 2-batch (Zichroq, biroz keyinroq boshlanadi)
+                    for (let i = 0; i < RAIN_HEART_COUNT_2; i++) {
+                        // 0.5s dan 1.5s gacha kechikishlar
+                        createHeart('rain', null, null, Math.random() * 1000 + 500); 
+                    }
+                }
+
+                await sleep(HEART_ANIMATION_DURATION); // Barcha animatsiyalarni kutish
+                heartContainer.innerHTML = ''; // DOMni tozalash
+                isAnimating = false;
+                btnReplay.disabled = false;
+            }
+
+            /** Bitta yurak elementini yaratadi va animatsiya qiladi */
+            function createHeart(type, startX = 0, startY = 0, delay = 0) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+
+                const size = Math.random() * 15 + 10; // 10px dan 25px gacha
+                heart.style.width = `${size}px`;
+                heart.style.height = `${size}px`;
+                
+                // Tasodifiy pushti/qizil rang
+                heart.style.backgroundColor = Math.random() > 0.5 
+                    ? 'var(--color-heart-1)' 
+                    : 'var(--color-heart-2)';
+                
+                if (type === 'explode') {
+                    heart.classList.add('explode');
+                    heart.style.left = `${startX}px`;
+                    heart.style.top = `${startY}px`;
+                    
+                    const angle = Math.random() * Math.PI * 2;
+                    const dist = Math.random() * 150 + 70; // 70-220px masofa
+                    const tx = Math.cos(angle) * dist;
+                    const ty = Math.sin(angle) * dist - (Math.random() * 50); // Yuqoriga tortish
+                    const rot = Math.random() * 360 - 180; // -180 dan 180 gacha
+                    
+                    heart.style.setProperty('--tx', `${tx}px`);
+                    heart.style.setProperty('--ty', `${ty}px`);
+                    heart.style.setProperty('--rot', `${rot}deg`);
+                    
+                } else if (type === 'rain') {
+                    heart.classList.add('rain');
+                    heart.style.left = `${Math.random() * 100}vw`;
+                    heart.style.top = `${-size}px`; // Ekrandan yuqorida boshlash
+                    
+                    const duration = Math.random() * 2 + 2; // 2-4s davomiylik
+                    heart.style.animationDuration = `${duration}s`;
+                    heart.style.animationDelay = `${delay}ms`;
+                    
+                    heart.style.setProperty('--r', Math.random()); // Aylanish faktori
+                    heart.style.setProperty('--s', Math.random() * 0.4 + 0.8); // O'lcham 0.8-1.2
+                    
+                } else if (type === 'gentle') {
+                    // YANGI: Sekin yomg'ir turi
+                    heart.classList.add('gentle-rain');
+                    heart.style.left = `${Math.random() * 100}vw`;
+                    heart.style.top = `-10vh`; // Ekrandan ancha yuqorida
+                    heart.style.opacity = 0; // Yashirin boshlash
+                    
+                    const duration = Math.random() * 5 + 10; // SEKIN: 10-15s davomiylik
+                    heart.style.animationDuration = `${duration}s`;
+                    
+                    heart.style.setProperty('--r', Math.random());
+                    heart.style.setProperty('--s', Math.random() * 0.3 + 0.5); // Kichikroq: 0.5-0.8
+                    
+                    // Tugagandan keyin o'chirib tashlash
+                    heart.addEventListener('animationend', () => {
+                        heart.remove(); 
+                    });
+                }
+                else if (type === 'static') {
+                    heart.classList.add('static-fade');
+                    heart.style.left = `${Math.random() * 80 + 10}vw`; // 10-90vw
+                    heart.style.top = `${Math.random() * 80 + 10}vh`; // 10-90vh
+                }
+
+                heartContainer.appendChild(heart);
+            }
+
+            /** 4-qism: Oxirgi boshqaruv tugmalari */
+            async function copyMessage() {
+                try {
+                    await navigator.clipboard.writeText(finalMessageText);
+                    showTooltip('Скопировано! 👍');
+                } catch (err) {
+                    console.error('Failed to copy: ', err);
+                    showTooltip('Ошибка копирования 😢');
+                }
+            }
+            
+            async function replayAnimation() {
+                if (isAnimating) return;
+                
+                // 3-bosqichni yashirib, 2-bosqichga qaytish
+                await hideStage(stageThree);
+                showStage(stageTwo);
+                
+                // YANGI: Sekin yomg'irni qayta boshlash
+                startGentleRain();
+                
+                // 2-tugma mantiqini qayta ishga tushirish (yuraklarni ko'rsatish uchun)
+                // Bu safar `handleBtn2Click` chaqirilmaydi, chunki u 3-bosqichga o'tkazadi
+                // Foydalanuvchi o'zi 2-tugmani bosishini kutamiz.
+            }
+
+            // --- Event Listeners (Tinglovchilar) ---
+            btn1.addEventListener('click', handleBtn1Click);
+            btn2.addEventListener('click', handleBtn2Click);
+            
+            // O'ZGARTIRILDI: Qayta bosish tugmasi endi 2-bosqichga qaytaradi
+            // btnReplay.addEventListener('click', runHeartAnimation); // Eskisi: faqat yuraklarni qaytarar edi
+            btnReplay.addEventListener('click', replayAnimation); // Yangisi: 2-bosqichga qaytadi
+            
+            btnCopy.addEventListener('click', copyMessage);
+
+            // --- Boshladik! ---
+            runLoader();
+        });
+    </script>
+</body>
+</html>
